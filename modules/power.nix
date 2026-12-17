@@ -11,6 +11,9 @@
     HibernateMode = "shutdown";    # power fully off after writing the image (instead of ACPI S4)
   };
 
+  # On critically low battery, hibernate (the default, hybrid sleep, isn't supported by the NVIDIA driver hooks)
+  services.upower.criticalPowerAction = "Hibernate";
+
   home-manager.users.user.programs.plasma.powerdevil =
     let
       lid = {

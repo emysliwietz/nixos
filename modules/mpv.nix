@@ -26,7 +26,7 @@ in
   home-manager.users.user = {
     home.packages = [
       (pkgs.writeShellScriptBin "mpv" ''
-        exec nvidia-offload ${mpv}/bin/mpv "$@"
+        exec ${mpv}/bin/mpv "$@"
       '')
 
       (pkgs.writeShellScriptBin "mpv-cpu" ''

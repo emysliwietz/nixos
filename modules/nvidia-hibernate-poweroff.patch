@@ -1,0 +1,26 @@
+--- a/kernel/nvidia/nv-pci.c	2026-11-26 08:04:40.032146946 +0100
++++ b/kernel/nvidia/nv-pci.c	2026-11-26 08:04:49.679924272 +0100
+@@ -797,7 +797,22 @@
+             return;
+         }
+ 
+-        nvidia_modeset_remove(nv->gpu_id);
++        /*
++         * Hibernation power-off (HibernateMode=shutdown): the GPU is still
++         * suspended through the procfs interface, which holds
++         * nv_system_pm_lock until "resume", so tearing down nvidia-modeset
++         * here deadlocks and the machine never powers off. A suspended GPU
++         * that is about to lose power has nothing to tear down; skip it.
++         */
++        if ((nv->flags & NV_FLAG_SUSPENDED) != 0)
++        {
++            nv_printf(NV_DBG_INFO,
++                "NVRM: hibernate power-off: skipping modeset teardown of suspended GPU\n");
++        }
++        else
++        {
++            nvidia_modeset_remove(nv->gpu_id);
++        }
+ 
+         nvl->nv_state.is_shutdown = NV_TRUE;
+     }
